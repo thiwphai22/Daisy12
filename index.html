@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Drive</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f3f4;
+    }
+
+    /* Header */
+    .header {
+      height: 60px;
+      background: white;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      color: #5f6368;
+    }
+
+    /* Main */
+    .main {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100dvh - 60px);
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .open-btn {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Loading */
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 2000;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #ddd;
+      border-top: 5px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Preview */
+
+    .preview {
+      position: fixed;
+      inset: 0;
+      background: #eaecef;
+      display: none;
+      overflow: auto;
+      z-index: 1000;
+    }
+
+    .doc {
+      background: white;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 60px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+      line-height: 1.8;
+      font-size: 18px;
+    }
+
+    /* Popup */
+
+    .popup {
+      position: fixed;
+      inset: 0;
+      background: black;
+      display: none;
+      overflow: hidden;
+      z-index: 3000;
+    }
+
+    /* ปุ่มปิด */
+
+    .close-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      border: none;
+      font-size: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 5000;
+    }
+
+    /* ภาพพื้นหลัง */
+
+    .scroll-bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("bg.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.35;
+      z-index: 1;
+    }
+
+    /* วิดีโอ */
+
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.25;
+      z-index: 1;
+    }
+
+    /* ดาว */
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: floatStar linear infinite;
+    }
+
+    @keyframes floatStar {
+
+      from {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+
+      20% {
+        opacity: 1;
+      }
+
+      to {
+        transform: translateY(-10vh);
+        opacity: 0;
+      }
+
+    }
+
+    /* ข้อความ */
+
+    .text {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(18px, 4vw, 26px);
+      line-height: 2;
+      padding: 100vh 20px;
+      color: white;
+    }
+
+    .scroll {
+      animation: scrollUp 220s linear forwards;
+    }
+
+    @keyframes scrollUp {
+
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(-220%);
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">My Drive Storage</div>
+
+  <div class="main" id="main">
+
+    <div class="card">
+      <h2>แบบสอบถามส่วนตัว.docx</h2>
+      <div>เจ้าของไฟล์: ทิวไผ่</div>
+      <p>124 KB • แก้ไขล่าสุดเมื่อ 4 นาทีที่แล้ว</p>
+
+      <button class="open-btn" onclick="startLoading()">เปิดไฟล์</button>
+
+    </div>
+  </div>
+
+  <!-- Loading -->
+
+  <div class="loading" id="loading">
+
+    <div class="spinner"></div>
+    <div>กำลังโหลดเอกสาร...</div>
+
+  </div>
+
+  <!-- Preview -->
+
+  <div class="preview" id="preview">
+
+    <div class="doc">
+
+      <h2 style="text-align:center;">แบบสอบถามส่วนตัว</h2>
+
+      <p>ข้อควรระวัง! ก่อนทำแบบสอบถามนี้</p>
+      <p>เอกสารฉบับนี้เป็นข้อความส่วนตัวที่ตั้งใจเขียนขึ้นมา...</p>
+      <p>ก่อนจะเริ่มทำ โปรดตั้งใจอ่านจนจบ</p>
+
+      <br>
+
+      <button class="open-btn" onclick="openFinal()">ทำแบบสอบถาม</button>
+
+    </div>
+  </div>
+
+  <!-- Popup -->
+
+  <div class="popup" id="popup">
+
+    <button class="close-btn" onclick="closeFinal()">✕</button>
+
+    <div class="scroll-bg"></div>
+
+    <div class="stars" id="stars"></div>
+
+    <video id="bgVideo" class="bg-video" muted loop playsinline>
+      <source src="sad.mp4" type="video/mp4">
+    </video>
+
+    <div class="text" id="scrollText">
+      <p>เค้าคิดอยู่นานเลยว่าจะส่งให้(ปาร์ตี้)ดีมั้ย</p>
+      <p>แต่สุดท้าย เค้าก็เลือกซื่อสัตย์กับความรู้สึกตัวเอง</p>
+      <p>เค้ายอมรับในการตัดสินใจของเธอนะ</p>
+      <p>ถึงจะไม่เข้าใจเห็นผลที่แท้จริงสักเท่าไหร่ </p>
+      <p>วันนั้นเค้าไม่ได้คาดหวังคำตอบที่สวยงามนะ</p>
+      <p>แล้วก็ไม่ได้อยากกดดันเธอด้วยนะ</p>
+      <p>แต่เค้าไม่เคยโกรธและเกลียดเธอเลยนะ </p>
+      <p>...เพราะเค้าชอบเธอ</p>
+      <p>ก็แค่มีความรู้สึก fail + นอย นิดหน่อย</p>
+      <p>แต่มาวันนี้เค้ารู้สึกเสียใจนะที่เห็นเธอทำเป็นไม่เห็นเค้า</p>
+      <p>แต่ก็คงจะเป็นความรู้สึกเดียวกันกับเค้าแหละ</p>
+      <p>เหตุผล...</p>
+      <p>ที่เค้าทำเป็นนิ่ง ๆ ไม่แสดงอาการอะไร ไม่ใช่ว่าเค้าหยิ่งนะ เค้าแค่เขิน…แล้วกลัวไปทำหน้าตาแปลก ๆ ใส่เธอ</p>
+      <p>หรือไม่เธอก็คงจะมีเหตุผลของเธอเอง </p>
+      <p>ตอนที่ได้คุยกับเธอได้ฟังทัศนคติของเธอ</p>
+      <p>มันทำให้เค้าอยากพัฒนาตัวเองเลยแหละ </p>
+      <p>เค้าชอบตอนเธอเล่าทฤษฎีอะ ฟังเพลินแล้วยังได้รู้สึกมีอะไรเข้าสมองอีก5555</p>
+      <p>แถมยังรู้สึกสบายใจแปลกๆฮ่าๆๆ</p>
+      <p>เค้าอยากดูแลตัวเองให้ดีขึ้น อยากเก่งให้ได้แบบเธอจัง</p>
+      <p>แต่ความจริงคือ… บางทีก็ยังใช้ชีวิตได้ไม่ดีเท่าไหร่</p>
+      <p>อย่าโกรธเค้าเลยนะ…</p>
+      <P>เวลาที่เธอหยอกเล่น แล้วเค้าทำท่าจะไปจริง ๆ มันก็ทำให้เห็นแล้วว่าเค้านิสัยไม่ดี เหมือนคนอื่น ๆ เลยฮ่าๆ</p>
+      <p>ขอโทษจริง ๆ นะ บางครั้งสมองมันสั่งให้ตอบแบบนั้นไป ทั้งที่ใจไม่ได้อยากทำแบบนั้นเลย</p>
+      <p>อย่าโกรธเค้าเลยนะ…</p>
+      <p>ขอบคุณนะ สำหรับทุกอย่าง งานก็ให้เค้าลอก ฮ่า ๆ</p>
+      <p>เธอสอนเค้าเยอะมากเลยนะ… คุณครูภาษาไทย</p>
+      <p>เค้าไม่เคยมีความรู้สึกกับใครง่าย ๆ แบบนี้มาก่อนเลย</p>
+      <p>ถ้าหลังจากฝึกเสร็จแล้ว เราอาจไม่มีโอกาสได้เจอกันอีก</p>
+      <p>เค้าขออย่างเดียวได้ไหม…</p>
+      <p>อย่าเอาเค้าไปเว้าพื้นเลยนะ 5555 เค้ากลัวจริง ๆ</p>
+      <p>สุดท้ายนี้…</p>
+      <p>ไม่ว่าเธอจะตอบยังไง เค้าก็ขอบคุณที่ได้รู้จักเธอ 🤍 (นะปาร์ตี้)</p>
+      <p>และหวังว่า… เธอจะยังอยากเป็นเพื่อนกับเค้าอยู่</p>
+      <p>ถ้าคิดถึงเค้าก็ทักมาได้ตลอดนะ เธอก็มี ไลน์ กับ ไอจีเค้าแล้วนิ</p>
+      <p>เค้าก็ยังคงเป็นทิวไผ่คนเดิม</p>
+      <p>IG: Rockboyinternet</p> 
+      <br>
+
+      <p>(แต่ลึกๆในใจ...เค้ายังอยากคุยกับเธอต่อนะ...)</p>
+
+
+    </div>
+
+  </div>
+
+  <script>
+
+    function startLoading() {
+
+      document.getElementById("loading").style.display = "flex";
+
+      setTimeout(() => {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("preview").style.display = "block";
+      }, 3000);
+
+    }
+
+    function openFinal() {
+
+      document.getElementById("preview").style.display = "none";
+      document.getElementById("popup").style.display = "block";
+
+      document.getElementById("scrollText").classList.add("scroll");
+
+      document.getElementById("bgVideo").play();
+
+    }
+
+    function closeFinal() {
+
+      document.getElementById("popup").style.display = "none";
+
+      document.getElementById("bgVideo").pause();
+
+      const text = document.getElementById("scrollText");
+
+      text.classList.remove("scroll");
+      void text.offsetWidth;
+
+      document.getElementById("main").style.display = "flex";
+
+    }
+
+    /* สร้างดาว */
+
+    function createStars() {
+
+      const container = document.getElementById("stars");
+
+      for (let i = 0; i < 80; i++) {
+
+        const star = document.createElement("div");
+
+        star.className = "star";
+
+        star.style.left = Math.random() * 100 + "vw";
+
+        star.style.animationDuration = (5 + Math.random() * 10) + "s";
+
+        star.style.animationDelay = Math.random() * 5 + "s";
+
+        container.appendChild(star);
+
+      }
+
+    }
+
+    createStars();
+
+  </script>
+
+</body>
+
+</html>
